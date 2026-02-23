@@ -1,0 +1,78 @@
+{
+  "name": "faah-sound-error",
+  "displayName": "Faah Sound on Terminal Error",
+  "description": "Plays a 'faah' sound whenever there's an error in the terminal",
+  "version": "1.0.0",
+  "publisher": "Zubair",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:faahSoundError.toggle",
+    "onCommand:faahSoundError.testSound"
+  ],
+  "main": "./extension.js",
+
+  "contributes": {
+    "configuration": {
+      "type": "object",
+      "title": "Faah Sound Error",
+      "properties": {
+        "faahSoundError.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable/disable the faah sound on terminal errors"
+        },
+        "faahSoundError.volume": {
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Volume level for the faah sound (0.0 to 1.0)"
+        },
+        "faahSoundError.errorPatterns": {
+          "type": "array",
+          "default": [
+            "error:",
+            "Error:",
+            "ERROR:",
+            "fail:",
+            "FAIL:",
+            "Failed",
+            "fatal:",
+            "FATAL:",
+            "Exception",
+            "Traceback",
+            "command not found",
+            "No such file"
+          ],
+          "description": "Patterns to detect errors in terminal output"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "faahSoundError.toggle",
+        "title": "Faah Sound: Toggle Error Sound"
+      },
+      {
+        "command": "faahSoundError.testSound",
+        "title": "Faah Sound: Test Sound"
+      }
+    ]
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "pretest": "npm run lint",
+    "test": "node ./test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.93.0",
+    "@types/node": "16.x",
+    "eslint": "^8.41.0"
+  }
+}
