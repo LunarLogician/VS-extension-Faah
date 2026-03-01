@@ -1,14 +1,23 @@
 {
   "name": "faah-sound-error",
-  "displayName": "Faah Sound on Terminal Error",
+  "displayName": "Faah Sound Error on Terminal",
   "description": "Plays a 'faah' sound whenever there's an error in the terminal",
-  "version": "1.0.0",
+  "version": "1.1.3",
   "publisher": "Zubair",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LunarLogician/VS-extension-Faah"
+  },
   "engines": {
     "vscode": "^1.93.0"
   },
   "categories": [
     "Other"
+  ],
+  "enabledApiProposals": [
+    "terminalShellIntegration",
+    "terminalDataWriteEvent"
   ],
   "activationEvents": [
     "onStartupFinished",
@@ -33,35 +42,17 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Volume level for the faah sound (0.0 to 1.0)"
-        },
-        "faahSoundError.errorPatterns": {
-          "type": "array",
-          "default": [
-            "error:",
-            "Error:",
-            "ERROR:",
-            "fail:",
-            "FAIL:",
-            "Failed",
-            "fatal:",
-            "FATAL:",
-            "Exception",
-            "Traceback",
-            "command not found",
-            "No such file"
-          ],
-          "description": "Patterns to detect errors in terminal output"
         }
       }
     },
     "commands": [
       {
         "command": "faahSoundError.toggle",
-        "title": "Faah Sound: Toggle Error Sound"
+        "title": "Faah: Toggle Error Sound"
       },
       {
         "command": "faahSoundError.testSound",
-        "title": "Faah Sound: Test Sound"
+        "title": "Faah: Test Sound"
       }
     ]
   },

@@ -1,3 +1,4 @@
+
 const vscode = require('vscode');
 const path = require('path');
 const { exec } = require('child_process');
@@ -5,6 +6,7 @@ const fs = require('fs');
 
 let isEnabled = true;
 let extensionContext;
+let vbsScriptPath = null; // pre-built once on activation for Windows
 
 /**
  * @param {vscode.ExtensionContext} context
@@ -17,7 +19,12 @@ function activate(context) {
         const config = vscode.workspace.getConfiguration('faahSoundError');
         isEnabled = config.get('enabled', true);
 
-        // Method 1: Stable API - detect when a command finishes with non-zero exit code (VS Code 1.93+)
+        // Pre-build VBS script on Windows so there's zero file I/O on each sound play
+        if (process.platform === 'win32') {
+            prepareWindowsScript();
+        }
+
+        // Stable API - detect when a command finishes with non-zero exit code (VS Code 1.93+)
         if (vscode.window.onDidEndTerminalShellExecution) {
             console.log('Using stable onDidEndTerminalShellExecution API');
             context.subscriptions.push(
@@ -29,10 +36,7 @@ function activate(context) {
                     }
                 })
             );
-        }
-
-        // If stable API is not available, warn the user
-        if (!vscode.window.onDidEndTerminalShellExecution) {
+        } else {
             vscode.window.showWarningMessage('Faah Sound: Terminal monitoring API not available. Please update VS Code to 1.93+.');
         }
 
@@ -64,7 +68,6 @@ function activate(context) {
             })
         );
 
-        vscode.window.showInformationMessage('Faah Sound Error extension activated!');
         console.log('Activation complete!');
     } catch (error) {
         console.error('Error activating extension:', error);
@@ -72,23 +75,50 @@ function activate(context) {
     }
 }
 
+function prepareWindowsScript() {
+    try {
+        const soundPath = path.join(extensionContext.extensionPath, 'sounds', 'faah.wav');
+        const escapedPath = soundPath.replace(/\\/g, '\\\\');
+
+        // WMPlayer COM object via VBS — faster than spawning PowerShell every time
+        const vbsContent = [
+            'Set oPlayer = CreateObject("WMPlayer.OCX")',
+            `oPlayer.URL = "${escapedPath}"`,
+            'oPlayer.settings.volume = 80',
+            'oPlayer.controls.play',
+            'WScript.Sleep 3000',
+            'Set oPlayer = Nothing'
+        ].join('\r\n');
+
+        vbsScriptPath = path.join(extensionContext.extensionPath, 'sounds', 'play_sound.vbs');
+        fs.writeFileSync(vbsScriptPath, vbsContent);
+        console.log('Windows VBS script prepared at:', vbsScriptPath);
+    } catch (error) {
+        console.error('Failed to prepare Windows VBS script:', error);
+    }
+}
+
 function playFaahSound() {
     try {
         const config = vscode.workspace.getConfiguration('faahSoundError');
         const volume = config.get('volume', 0.5);
-        const soundPath = path.join(extensionContext.extensionPath, 'sounds', 'faah.mp3');
-
-        if (!fs.existsSync(soundPath)) {
-            vscode.window.showWarningMessage('Faah sound file not found at: ' + soundPath);
-            return;
-        }
 
         if (process.platform === 'linux') {
+            const soundPath = path.join(extensionContext.extensionPath, 'sounds', 'faah.mp3');
+            if (!fs.existsSync(soundPath)) { vscode.window.showWarningMessage('Faah sound file not found: ' + soundPath); return; }
             exec(`ffplay -nodisp -autoexit -volume ${Math.round(volume * 100)} "${soundPath}" 2>/dev/null || paplay "${soundPath}" 2>/dev/null || aplay "${soundPath}" 2>/dev/null`);
+
         } else if (process.platform === 'darwin') {
+            const soundPath = path.join(extensionContext.extensionPath, 'sounds', 'faah.mp3');
+            if (!fs.existsSync(soundPath)) { vscode.window.showWarningMessage('Faah sound file not found: ' + soundPath); return; }
             exec(`afplay "${soundPath}" -v ${volume}`);
+
         } else if (process.platform === 'win32') {
-            exec(`powershell -c "(New-Object Media.SoundPlayer '${soundPath}').PlaySync()"`);
+            if (!vbsScriptPath || !fs.existsSync(vbsScriptPath)) {
+                prepareWindowsScript(); // rebuild if missing
+            }
+            // wscript runs silently with no console window — much faster than PowerShell
+            exec(`wscript //nologo "${vbsScriptPath}"`);
         }
     } catch (error) {
         console.error('Error playing sound:', error);
@@ -96,7 +126,14 @@ function playFaahSound() {
 }
 
 function deactivate() {
+    // Clean up VBS script on deactivation
+    if (vbsScriptPath && fs.existsSync(vbsScriptPath)) {
+        try { fs.unlinkSync(vbsScriptPath); } catch (_) {}
+    }
     console.log('Faah Sound Error extension deactivated');
 }
 
 module.exports = { activate, deactivate };
+
+// Add icon for extension (VS Code expects icon.png in root or package.json)
+// Make sure to add "icon": "icon.png" in your package.json for logo support

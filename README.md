@@ -1,6 +1,20 @@
+
+# Installing Faah Sound Extension from .vsix
+
+If you downloaded the `.vsix` file for the Faah Sound extension from GitHub (e.g., `faah-sound-error-1.0.0.vsix`):
+
+1. Open VS Code
+2. Go to Extensions (`Ctrl+Shift+X`)
+3. Click the `...` menu (top right) → `Install from VSIX...`
+4. Select the `.vsix` file you downloaded
+5. The extension will install and activate automatically
+
+You do **not** need to package or publish the extension yourself if you have the `.vsix` file.
+
 # Faah Sound on Terminal Error 🔊
 
 A VS Code extension that plays a "faah" sound whenever an error appears in your terminal. Perfect for catching errors when you're multitasking!
+
 
 ## Features
 
@@ -9,6 +23,7 @@ A VS Code extension that plays a "faah" sound whenever an error appears in your 
 - 🔊 Adjustable volume control
 - 🎮 Easy toggle on/off
 - 🧪 Test sound command to verify it's working
+
 
 ## Installation
 
@@ -20,12 +35,14 @@ A VS Code extension that plays a "faah" sound whenever an error appears in your 
    ```
 4. Done! The extension will activate automatically.
 
+
 ## Commands
 
 - **Faah Sound: Toggle Error Sound** - Enable/disable the sound
 - **Faah Sound: Test Sound** - Play the sound to test it's working
 
 Access commands via Command Palette (`Ctrl+Shift+P` or `Cmd+Shift+P`)
+
 
 ## Configuration
 
@@ -45,29 +62,32 @@ Open VS Code settings and search for "Faah Sound" to configure:
 ### `faahSoundError.errorPatterns`
 - **Type:** `array`
 - **Default:** 
-  ```json
-  [
-    "error:",
-    "Error:",
-    "ERROR:",
-    "fail:",
-    "FAIL:",
-    "Failed",
-    "fatal:",
-    "FATAL:",
-    "Exception",
-    "Traceback"
-  ]
-  ```
+   ```json
+   [
+      "error:",
+      "Error:",
+      "ERROR:",
+      "fail:",
+      "FAIL:",
+      "Failed",
+      "fatal:",
+      "FATAL:",
+      "Exception",
+      "Traceback"
+   ]
+   ```
 - **Description:** Patterns to detect errors in terminal output
+
 
 ## Audio Player Requirements
 
 The extension uses system audio players to play sounds:
 
 - **Linux:** Requires `paplay` (PulseAudio), `aplay` (ALSA), or `ffplay` (FFmpeg)
-- **macOS:** Uses built-in `afplay`
-- **Windows:** Uses PowerShell's SoundPlayer
+- **macOS:** Uses built-in `afplay` (✅ Works out of the box)
+- **Windows:** Uses PowerShell's SoundPlayer (✅ Works out of the box with WAV format)
+
+sudo apt-get install pulseaudio-utils
 
 ### Installing Audio Players (Linux)
 
@@ -83,6 +103,7 @@ sudo apt-get install alsa-utils
 # For FFmpeg
 sudo apt-get install ffmpeg
 ```
+
 
 ## Packaging the Extension
 
@@ -104,6 +125,7 @@ To package and install the extension:
    - Click the "..." menu → "Install from VSIX"
    - Select the generated `.vsix` file
 
+
 ## Publishing (Optional)
 
 To publish to the VS Code Marketplace:
@@ -115,12 +137,14 @@ To publish to the VS Code Marketplace:
    vsce publish
    ```
 
+
 ## How It Works
 
 1. The extension monitors all terminal output using VS Code's `onDidWriteTerminalData` event
 2. When terminal data is written, it checks against configured error patterns
 3. If an error pattern is matched, it plays the sound file
 4. The sound is played using system audio players (platform-specific)
+
 
 ## Troubleshooting
 
@@ -140,6 +164,7 @@ Adjust the `faahSoundError.errorPatterns` setting to be more specific to your ne
 
 Adjust the `faahSoundError.volume` setting (0.0 to 1.0).
 
+
 ## Development
 
 ### Project Structure
@@ -154,15 +179,18 @@ Faah extension/
 └── README.md            # This file
 ```
 
+
 ### Testing
 
 1. Open the extension folder in VS Code
 2. Press `F5` to start debugging
 3. Test in the Extension Development Host window
 
+
 ## License
 
 MIT License - Feel free to use and modify!
+
 
 ## Contributing
 
@@ -172,7 +200,19 @@ Contributions are welcome! Feel free to:
 - Add support for more audio formats
 - Report bugs or issues
 
+
 ## Changelog
+
+### 1.1.1
+- **Fixed:** Added `terminalDataWriteEvent` to API proposals to resolve activation error
+- **Fixed:** Extension now properly declares all required proposed APIs
+- **Improved:** Better compatibility with VS Code stable releases
+
+### 1.1.0
+- **New:** Windows support added! Now works on Windows, macOS, and Linux
+- **New:** Includes WAV audio file for Windows compatibility (PowerShell SoundPlayer requires WAV format)
+- **Improved:** Automatically selects correct audio format based on platform (MP3 for Linux/Mac, WAV for Windows)
+- **Fixed:** Resolved audio playback issues on Windows systems
 
 ### 1.0.0
 - Initial release
